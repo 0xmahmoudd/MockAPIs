@@ -1,6 +1,6 @@
 @host = http://localhost:5167
 # Paste the accessToken from a Login/Register response
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTlkZGY4Zi00NTQ1LTc4ZTktYTZlYS0xYzgyMjU5Yjg1ZDAiLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwianRpIjoiM2ExOTg1YWQtNmJjNi00NzU0LThkODAtOGUyNTU2Yzc3ZDkzIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiVXNlciIsImV4cCI6MTc3NzkzNzkzMCwiaXNzIjoiTW9ja0FQSXMiLCJhdWQiOiJNb2NrQVBJcyJ9.ySmqi29776v_IwhczgIJ33GrEi7xC2rSllj3vtHgEmE
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTlkZGY4Zi00NTQ1LTc4ZTktYTZlYS0xYzgyMjU5Yjg1ZDAiLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwianRpIjoiNjUzZmJjMGItZjMxMi00ZDNiLTlhOWItMmIwZGM3ZjU4YjEzIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiVXNlciIsImV4cCI6MTc5NDQwNzY0MywiaXNzIjoiTW9ja0FQSXMiLCJhdWQiOiJNb2NrQVBJcyJ9.FJe_k0--aGl7mKWEBUnJZLtO_xTodMXpZCsskLAmaDs
 @projectId = 32f00875-54bf-41e5-9ea0-4edcd6e114fa
 # Paste a valid refresh token from a Login/Register response
 @refreshToken = m/wDWRGUbSfgfT+WJk98j0lB+Z1i7GZxMCO1UM+rewWVH2lajc83o+1Q2AAvoEP7r8MkevMOTGCn0B9C02b9Hg==
@@ -22,6 +22,7 @@ Content-Type: application/json
 ### ─── Login ───────────────────────────────────────────
 POST {{host}}/api/auth/Login
 Content-Type: application/json
+User-Agent: vscode-restclient
 
 {
   "userName": "testuser",
@@ -68,6 +69,7 @@ GET {{host}}/api/project
 POST {{host}}/api/project
 Content-Type: application/json
 Authorization: Bearer {{token}}
+Accept-Language: ar
 
 "My Second Project"
 

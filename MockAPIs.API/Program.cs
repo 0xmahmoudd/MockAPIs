@@ -12,6 +12,7 @@ using MockAPIs.DAL.Repositories;
 using MockAPIs.DAL.Repositories.Interfaces;
 
 using Microsoft.AspNetCore.HttpOverrides;
+using MockAPIs.API.Workers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -101,6 +102,9 @@ builder.Services.AddScoped<IDataRepository, DataRepository>();
 builder.Services.AddScoped<IDataService, DataService>();
 builder.Services.AddScoped<IMockRuntimeRepository, MockRuntimeRepository>();
 builder.Services.AddScoped<IMockRuntimeService, MockRuntimeService>();
+builder.Services.AddSingleton<IEmailTaskQueue, EmailTaskQueue>();
+builder.Services.AddSingleton<IEmailSender, EmailSender>();
+builder.Services.AddHostedService<EmailWorker>();
 
 var app = builder.Build();
 

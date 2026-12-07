@@ -19,17 +19,20 @@ namespace MockAPIs.BLL.Services
         private readonly SignInManager<AppUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ApplicationDbContext _context;
+        private readonly IEmailTaskQueue _emailQueue;
 
         public AuthService(
             UserManager<AppUser> userManager,
             SignInManager<AppUser> signInManager,
             IConfiguration configuration,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IEmailTaskQueue emailQueue)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _context = context;
+            _emailQueue = emailQueue; 
         }
 
         // ─── Register ─────────────────────────────────────────────
@@ -61,6 +64,11 @@ namespace MockAPIs.BLL.Services
 
             // 4. Assign default role
             await _userManager.AddToRoleAsync(user, "User");
+
+            _emailQueue.Enqueue(new EmailTaskPayload(
+            To: user.Email!,
+            Subject: "Welcome to MockAPIs",
+            HtmlBody: $"<p>Hi {user.UserName}, welcome aboard!</p>"));
 
             // 5. Generate tokens & return response
             return await BuildAuthResponse(user);
