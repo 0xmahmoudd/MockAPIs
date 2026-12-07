@@ -14,6 +14,9 @@ using MockAPIs.DAL.Repositories.Interfaces;
 using Microsoft.AspNetCore.HttpOverrides;
 using MockAPIs.API.Workers;
 
+using Hangfire;
+using Hangfire.PostgreSql;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -102,9 +105,18 @@ builder.Services.AddScoped<IDataRepository, DataRepository>();
 builder.Services.AddScoped<IDataService, DataService>();
 builder.Services.AddScoped<IMockRuntimeRepository, MockRuntimeRepository>();
 builder.Services.AddScoped<IMockRuntimeService, MockRuntimeService>();
-builder.Services.AddSingleton<IEmailTaskQueue, EmailTaskQueue>();
-builder.Services.AddSingleton<IEmailSender, EmailSender>();
-builder.Services.AddHostedService<EmailWorker>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+
+
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(
+        builder.Configuration.GetConnectionString("DefaultConnection"))));
+
+
+builder.Services.AddHangfireServer();
 
 var app = builder.Build();
 
@@ -145,6 +157,8 @@ app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseHangfireDashboard("/hangfire");
 
 app.MapControllers();
 

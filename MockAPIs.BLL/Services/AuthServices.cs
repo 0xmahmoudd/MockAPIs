@@ -10,6 +10,7 @@ using MockAPIs.BLL.DTOs;
 using MockAPIs.BLL.Interfaces;
 using MockAPIs.DAL.Data;
 using MockAPIs.DAL.Models;
+using Hangfire;
 
 namespace MockAPIs.BLL.Services
 {
@@ -19,20 +20,20 @@ namespace MockAPIs.BLL.Services
         private readonly SignInManager<AppUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ApplicationDbContext _context;
-        private readonly IEmailTaskQueue _emailQueue;
+        private readonly IBackgroundJobClient _backgroundJobs;
 
         public AuthService(
             UserManager<AppUser> userManager,
             SignInManager<AppUser> signInManager,
             IConfiguration configuration,
             ApplicationDbContext context,
-            IEmailTaskQueue emailQueue)
+            IBackgroundJobClient backgroundJobs)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _context = context;
-            _emailQueue = emailQueue; 
+            _backgroundJobs = backgroundJobs;
         }
 
         // ─── Register ─────────────────────────────────────────────
@@ -65,10 +66,13 @@ namespace MockAPIs.BLL.Services
             // 4. Assign default role
             await _userManager.AddToRoleAsync(user, "User");
 
-            _emailQueue.Enqueue(new EmailTaskPayload(
-            To: user.Email!,
-            Subject: "Welcome to MockAPIs",
-            HtmlBody: $"<p>Hi {user.UserName}, welcome aboard!</p>"));
+            _backgroundJobs.Enqueue<IEmailSender>(sender =>
+            sender.SendAsync(
+                new EmailTaskPayload(
+                    user.Email!,
+                    "Welcome to MockAPIs",
+                    $"<p>Hi {user.UserName}, welcome aboard!</p>"),
+                CancellationToken.None));
 
             // 5. Generate tokens & return response
             return await BuildAuthResponse(user);
